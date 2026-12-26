@@ -1,49 +1,27 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
-  darkMode: 'class',
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Bebas Neue"', 'cursive'],
-        body: ['"DM Sans"', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        display: ['Archivo', 'system-ui', 'sans-serif'],
+        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+        sans: ['Geist', 'system-ui', 'sans-serif'],
+        mono: ['"Geist Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
-        accent: {
-          DEFAULT: '#00FF87',
-          dim: '#00CC6A',
-          glow: 'rgba(0,255,135,0.15)',
-        },
-        surface: {
-          dark: '#080B0F',
-          card: '#0D1117',
-          border: '#1C2128',
-        }
+        ink: { DEFAULT: '#0A0A0B', 2: '#111113', 3: '#18181B' },
+        bone: { DEFAULT: '#EDE8DF', dim: '#BDB7AC' },
+        mute: '#8A857D',
+        signal: { DEFAULT: '#FF4D1F', soft: '#FF7A55' },
+        ice: '#A9B8FF',
+        line: 'rgba(237,232,223,0.12)',
       },
-      animation: {
-        'spin-slow': 'spin 8s linear infinite',
-        'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
-        'float': 'float 6s ease-in-out infinite',
-        'marquee': 'marquee 25s linear infinite',
+      transitionTimingFunction: {
+        expo: 'cubic-bezier(0.16, 1, 0.3, 1)',
+        quart: 'cubic-bezier(0.76, 0, 0.24, 1)',
       },
-      keyframes: {
-        pulseGlow: {
-          '0%, 100%': { boxShadow: '0 0 20px rgba(0,255,135,0.3)' },
-          '50%': { boxShadow: '0 0 40px rgba(0,255,135,0.6)' },
-        },
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-20px)' },
-        },
-        marquee: {
-          '0%': { transform: 'translateX(0%)' },
-          '100%': { transform: 'translateX(-50%)' },
-        }
-      }
+      letterSpacing: { tightest: '-0.06em' },
     },
   },
   plugins: [],

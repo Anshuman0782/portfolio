@@ -1,57 +1,93 @@
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ThemeProvider } from './context/ThemeContext'
-import Navbar from './components/Navbar'
-import Footer from './components/Footer'
-import CustomCursor from './components/CustomCursor'
-import PageLoader from './components/PageLoader'
+import Nav from './components/Nav'
+import Cursor from './components/Cursor'
+import Loader from './components/Loader'
 import Home from './pages/Home'
-import About from './pages/About'
-import Projects from './pages/Projects'
-import Skills from './pages/Skills'
-import Experience from './pages/Experience'
-import Contact from './pages/Contact'
+import Project from './pages/Project'
 import NotFound from './pages/NotFound'
+import { field, hasWebGL } from './lib/store'
+import { initLenis, scrollTop } from './lib/lenis'
+import { GLBoundary, ReadyCtx } from './lib/context'
 
-const pageVariants = {
-  initial: { opacity: 0, y: 16 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.25, 0.46, 0.45, 0.94] } },
-  exit: { opacity: 0, y: -16, transition: { duration: 0.25 } },
+const SignalField = lazy(() => import('./three/SignalField'))
+
+
+const CURTAIN = [0.76, 0, 0.24, 1]
+
+function Page({ children }) {
+  return (
+    <>
+      {children}
+      {/* enter: curtain lifts off the new page */}
+      <motion.div
+        className="pointer-events-none fixed inset-0 z-[65] origin-top bg-ink-3"
+        initial={{ scaleY: 1 }}
+        animate={{ scaleY: 0, transition: { duration: 0.85, ease: CURTAIN, delay: 0.05 } }}
+        exit={{ scaleY: 0 }}
+      />
+      {/* exit: curtain rises over the old page */}
+      <motion.div
+        className="pointer-events-none fixed inset-0 z-[65] origin-bottom bg-ink-3"
+        initial={{ scaleY: 0 }}
+        animate={{ scaleY: 0 }}
+        exit={{ scaleY: 1, transition: { duration: 0.65, ease: CURTAIN } }}
+      >
+        <div className="absolute inset-x-0 top-0 h-[2px] bg-signal" />
+      </motion.div>
+    </>
+  )
 }
 
-function AnimatedRoutes() {
+function Shell() {
   const location = useLocation()
+  const [ready, setReady] = useState(false)
+  const [loaderGone, setLoaderGone] = useState(false)
+  const [webgl] = useState(hasWebGL)
+
+  useEffect(() => {
+    initLenis()
+    const move = (e) => {
+      field.pointer.x = (e.clientX / window.innerWidth) * 2 - 1
+      field.pointer.y = -((e.clientY / window.innerHeight) * 2 - 1)
+    }
+    window.addEventListener('pointermove', move, { passive: true })
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    return () => window.removeEventListener('pointermove', move)
+  }, [])
+
+  const onReady = useCallback(() => setReady(true), [])
+  const onDone = useCallback(() => setLoaderGone(true), [])
+
   return (
-    <AnimatePresence mode="wait">
-      <motion.div key={location.pathname} variants={pageVariants} initial="initial" animate="animate" exit="exit">
-        <Routes location={location}>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/projects" element={<Projects />} />
-          <Route path="/skills" element={<Skills />} />
-          <Route path="/experience" element={<Experience />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="*" element={<NotFound />} />
+    <ReadyCtx.Provider value={ready}>
+      {!loaderGone && <Loader onReady={onReady} onDone={onDone} />}
+      {webgl && (
+        <GLBoundary>
+          <Suspense fallback={null}>
+            <SignalField />
+          </Suspense>
+        </GLBoundary>
+      )}
+      <Cursor />
+      <Nav />
+      <AnimatePresence mode="wait" onExitComplete={() => scrollTop(true)}>
+        <Routes location={location} key={location.pathname}>
+          <Route path="/" element={<Page><Home /></Page>} />
+          <Route path="/work/:slug" element={<Page><Project /></Page>} />
+          <Route path="*" element={<Page><NotFound /></Page>} />
         </Routes>
-      </motion.div>
-    </AnimatePresence>
+      </AnimatePresence>
+      <div className="grain" aria-hidden="true" />
+    </ReadyCtx.Provider>
   )
 }
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <BrowserRouter>
-        <PageLoader />
-        <CustomCursor />
-        <div className="flex flex-col min-h-screen">
-          <Navbar />
-          <main className="flex-1">
-            <AnimatedRoutes />
-          </main>
-          <Footer />
-        </div>
-      </BrowserRouter>
-    </ThemeProvider>
+    <BrowserRouter>
+      <Shell />
+    </BrowserRouter>
   )
 }

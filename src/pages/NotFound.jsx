@@ -1,29 +1,20 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { Home } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { Reveal, FadeIn } from '../components/Reveal'
+import { field } from '../lib/store'
 
 export default function NotFound() {
+  useEffect(() => {
+    field.target = 5
+  }, [])
   return (
-    <div className="min-h-screen flex items-center justify-center text-center px-6">
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="space-y-6"
-      >
-        <div className="font-display text-[12rem] leading-none text-gradient opacity-30">
-          404
-        </div>
-        <h1 className="font-display text-4xl text-[var(--text)]">
-          Page Not Found
-        </h1>
-        <p className="text-[var(--text-muted)] max-w-sm mx-auto">
-          Looks like this page doesn't exist. Let's get you back on track.
-        </p>
-        <Link to="/" className="btn-primary inline-flex">
-          <Home size={15} /> Back to Home
-        </Link>
-      </motion.div>
-    </div>
+    <main className="px-site flex min-h-[100svh] flex-col justify-center">
+      <p className="label mb-6">(404) Signal lost</p>
+      <Reveal as="h1" text="Nothing *here*." className="t-wide text-[clamp(3.5rem,13vw,14rem)]" delay={0.3} />
+      <FadeIn delay={0.6} className="mt-10 flex flex-wrap items-center gap-6">
+        <p className="max-w-[36ch] text-bone-dim">The page you're after doesn't exist, or it moved while you weren't looking.</p>
+        <Link to="/" className="btn-pill">Back home →</Link>
+      </FadeIn>
+    </main>
   )
 }
