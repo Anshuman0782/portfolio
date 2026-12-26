@@ -11,7 +11,7 @@ export default function Experience() {
           <div className="md:sticky md:top-32">
             <Reveal text="Where I've *contributed*" className="t-wide max-w-[9ch] text-[clamp(2.6rem,5.4vw,5.6rem)]" />
             <FadeIn className="mt-8 max-w-[36ch] text-bone-dim">
-              Internships, industry programs and hackathons: places where I shipped under real constraints alongside real teams.
+              Full-time work, internships, industry programs and hackathons: places where I shipped under real constraints alongside real teams.
             </FadeIn>
           </div>
         </div>

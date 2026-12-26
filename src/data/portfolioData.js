@@ -353,24 +353,14 @@ export const projects = [
 ]
 
 export const experience = [
-<<<<<<< HEAD
   {
-  company: "Andreal, Kolkata (On-site)",
-  role: "Full Stack Developer",
-  period: "2026 – Present",
-  description: "Developed and maintained 10+ full-stack web applications, including the EEPC India government client project, ensuring 99% uptime. Automated PDF-to-webpage conversion using Python, reducing turnaround time from 10 days to under 1 day (90% faster). Built end-to-end web solutions for 20+ clients, reducing average delivery time by 20%. Developed an LLM- and Python-powered automated content extraction system to fetch structured product data from e-commerce websites.",
-  tags: ["React", "Node.js", "Python", "MongoDB", "MySQL", "LLM", "Next.js"],
-},
-  
- {
-  company: "Prodigy InfoTech",
-  role: "Web Developer Intern",
-  period: "Sept 2024",
-  description: "Designed and implemented front-end and back-end features for 5+ web applications, collaborating with cross-functional teams and reducing future development time by 30%.",
-  tags: ["React", "Node.js", "Express", "MongoDB"],
-},
-=======
->>>>>>> a874485 (update)
+    company: 'Andreal, Kolkata (On-site)',
+    role: 'Full Stack Developer',
+    period: '2026 — Present',
+    description:
+      'Developed and maintained 10+ full-stack web applications, including the EEPC India government client project, ensuring 99% uptime. Automated PDF-to-webpage conversion using Python, reducing turnaround time from 10 days to under 1 day (90% faster). Built end-to-end web solutions for 20+ clients, reducing average delivery time by 20%. Developed an LLM- and Python-powered automated content extraction system to fetch structured product data from e-commerce websites.',
+    tags: ['React', 'Node.js', 'Python', 'MongoDB', 'MySQL', 'LLM', 'Next.js'],
+  },
   {
     company: 'TATA Group × Forage',
     role: 'GenAI-Powered Data Analytics, Virtual Experience',
@@ -410,21 +400,10 @@ export const education = [
   { school: 'Asutosh College', degree: 'B.Sc. Computer Science', period: '2021 — 2024' },
 ]
 
-<<<<<<< HEAD
-
-export const PG = [
-  {
-    school: "University Of Calcutta",
-    degree: "Master Of Computer Science",
-    period: "2024 — 2026",
-    details: "Focus on Systems & Human-Computer Interaction. Dean's List. Teaching Assistant for CS61B."
-  }
-=======
 export const sections = [
   { id: 'about', label: 'About', n: '01' },
   { id: 'work', label: 'Work', n: '02' },
   { id: 'experience', label: 'Experience', n: '03' },
   { id: 'toolkit', label: 'Toolkit', n: '04' },
   { id: 'contact', label: 'Contact', n: '05' },
->>>>>>> a874485 (update)
 ]
