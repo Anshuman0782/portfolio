@@ -1,241 +1,274 @@
-import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'framer-motion'
-import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion, useInView, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { projects } from '../data/portfolioData'
 import { EASE, FadeIn, Reveal, SectionLabel } from '../components/Reveal'
-import { ProjectImage } from '../components/Cover'
-import { hasWebGL, preview, useMedia } from '../lib/store'
-import { GLBoundary } from '../lib/context'
+import Cover from '../components/Cover'
+import { useMedia } from '../lib/store'
 
-const HoverPreview = lazy(() => import('../three/HoverPreview'))
+const host = (url) => {
+  try {
+    return new URL(url).host.replace(/^www\./, '')
+  } catch {
+    return ''
+  }
+}
 
-const Arrow = ({ className = '' }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className={className}>
-    <path d="M7 17L17 7M9 7h8v8" />
-  </svg>
-)
-
-function Panel({ p, i, total, progress, mobile }) {
-  // inner image drifts against the scroll for depth
-  const x = useTransform(progress, [0, 1], ['6%', '-6%'])
+export function ProjectLinks({ p, size = 'md', className = '' }) {
+  const pad = size === 'sm' ? '!px-3.5 !py-2 text-xs' : '!py-2.5'
   return (
-    <Link
-      to={`/work/${p.slug}`}
-      data-cursor="View"
-      className={`group relative flex shrink-0 flex-col ${mobile ? 'w-full' : 'h-[74vh] w-[62vw] xl:w-[56vw]'}`}
-    >
-      <div className="mb-4 flex items-center justify-between">
-        <span className="label text-bone">{String(i + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
-        <span className="label">{p.category} · {p.platform}</span>
-      </div>
-      <div className={`relative overflow-hidden rounded-[1.25rem] border border-line bg-ink-3 ${mobile ? 'aspect-[16/10]' : 'flex-1'}`}>
-        <motion.div style={mobile ? {} : { x, scale: 1.14 }} className="absolute inset-0">
-          <ProjectImage project={p} className="h-full w-full object-cover object-top transition-transform duration-[1.4s] ease-expo group-hover:scale-[1.05]" />
-        </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 p-5 md:p-8">
-          <div>
-            <h3 className="t-wide text-[clamp(2rem,4.8vw,5rem)] text-bone">{p.title}</h3>
-            <p className="mt-3 max-w-[40ch] text-sm text-bone-dim md:text-base">{p.short}</p>
-          </div>
-          <span className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-full bg-bone text-ink transition-all duration-700 ease-expo group-hover:rotate-45 group-hover:bg-signal md:flex">
-            <Arrow className="h-6 w-6" />
-          </span>
-        </div>
-        <span className="absolute right-5 top-5 h-3 w-3 rounded-full" style={{ background: p.accent, boxShadow: `0 0 24px ${p.accent}` }} />
-      </div>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {p.stack.slice(0, 5).map((s) => (
-          <span key={s} className="chip">{s}</span>
-        ))}
-      </div>
-    </Link>
+    <div className={`flex flex-wrap items-center gap-2 ${className}`}>
+      {p.liveUrl && (
+        <a href={p.liveUrl} target="_blank" rel="noreferrer" className={`btn-pill ${pad}`} onClick={(e) => e.stopPropagation()}>
+          <span className="h-1.5 w-1.5 rounded-full bg-[#3ddc84]" /> Live ↗
+        </a>
+      )}
+      {p.githubUrl && (
+        <a href={p.githubUrl} target="_blank" rel="noreferrer" className={`btn-pill ${pad}`} onClick={(e) => e.stopPropagation()}>
+          Code ↗
+        </a>
+      )}
+    </div>
   )
 }
 
-function Showcase({ items }) {
-  const mobile = useMedia('(max-width: 900px)')
-  const wrap = useRef(null)
-  const track = useRef(null)
-  const [dist, setDist] = useState(0)
-  const { scrollYProgress } = useScroll({ target: wrap, offset: ['start start', 'end end'] })
-  const eased = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.3 })
-  const x = useTransform(eased, [0, 1], [0, -dist])
+/* Browser-window or phone mockup that cycles through a project's screenshots */
+function Mockup({ p, playing }) {
+  const desktop = p.images.filter((im) => im.kind === 'desktop')
+  const phones = p.images.filter((im) => im.kind === 'mobile')
+  const [i, setI] = useState(0)
 
-  useLayoutEffect(() => {
-    if (mobile) return
-    const fn = () => setDist(Math.max(0, track.current.scrollWidth - window.innerWidth))
-    fn()
-    const ro = new ResizeObserver(fn)
-    ro.observe(track.current)
-    return () => ro.disconnect()
-  }, [mobile, items.length])
+  useEffect(() => {
+    if (!playing || desktop.length < 2) return
+    const id = setInterval(() => setI((v) => (v + 1) % desktop.length), 3200)
+    return () => clearInterval(id)
+  }, [playing, desktop.length])
 
-  if (mobile) {
+  if (!desktop.length && phones.length) {
     return (
-      <div className="px-site mt-16 flex flex-col gap-16">
-        {items.map((p, i) => (
-          <FadeIn key={p.slug}>
-            <Panel p={p} i={i} total={items.length} progress={scrollYProgress} mobile />
-          </FadeIn>
+      <div className="flex h-full items-center justify-center gap-[4%] px-[6%]">
+        {phones.slice(0, 3).map((im, k) => (
+          <motion.img
+            key={im.src}
+            src={im.src}
+            alt={`${p.title} screen ${k + 1}`}
+            loading="lazy"
+            className="max-h-[88%] w-[28%] rounded-[1.4rem] border border-white/10 object-cover shadow-[0_30px_60px_-20px_rgba(0,0,0,.8)]"
+            animate={playing ? { y: [0, k % 2 ? 10 : -10, 0] } : {}}
+            transition={{ duration: 5 + k, repeat: Infinity, ease: 'easeInOut' }}
+          />
         ))}
       </div>
     )
   }
 
   return (
-    <div ref={wrap} className="relative mt-10" style={{ height: `calc(100vh + ${dist}px)` }}>
-      <div className="sticky top-0 flex h-screen items-center overflow-hidden">
-        <motion.div ref={track} style={{ x }} className="px-site flex items-center gap-[4vw] will-change-transform">
-          <div className="flex h-[74vh] w-[24vw] shrink-0 flex-col justify-between">
-            <p className="label">Featured — {items.length} flagships</p>
-            <div>
-              <p className="t-serif text-[clamp(2.4rem,4vw,4rem)] leading-[1] text-bone">
-                Keep scrolling,<br />the work moves <span className="text-signal">sideways</span>.
-              </p>
-              <div className="mt-8 flex items-center gap-3 text-mute">
-                <span className="h-px w-16 bg-line" />
-                <span className="label">Scroll →</span>
-              </div>
-            </div>
-          </div>
-          {items.map((p, i) => (
-            <Panel key={p.slug} p={p} i={i} total={items.length} progress={scrollYProgress} />
-          ))}
-          <div className="w-[6vw] shrink-0" />
-        </motion.div>
-        <div className="px-site absolute inset-x-0 bottom-8 flex items-center gap-4">
-          <span className="label">Progress</span>
-          <div className="h-px flex-1 bg-line">
-            <motion.div style={{ scaleX: eased }} className="h-px origin-left bg-signal" />
-          </div>
+    <div className="flex h-full w-full items-center justify-center p-[6%]">
+      <div className="w-full overflow-hidden rounded-xl border border-white/10 bg-[#0d0d0f] shadow-[0_40px_80px_-30px_rgba(0,0,0,.9)]">
+        <div className="flex items-center gap-2 border-b border-white/10 px-3 py-2.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+          <span className="mx-auto truncate rounded-md bg-white/5 px-3 py-1 font-mono text-[10px] text-bone-dim">
+            {host(p.liveUrl) || `${p.slug}.app`}
+          </span>
+          {desktop.length > 1 && (
+            <span className="flex gap-1">
+              {desktop.map((_, k) => (
+                <span key={k} className={`h-1 rounded-full transition-all duration-500 ${k === i ? 'w-4 bg-signal' : 'w-1 bg-white/25'}`} />
+              ))}
+            </span>
+          )}
+        </div>
+        <div className="relative aspect-[16/9.6] overflow-hidden">
+          {desktop.length ? (
+            <AnimatePresence initial={false}>
+              <motion.img
+                key={desktop[i].src}
+                src={desktop[i].src}
+                alt={`${p.title} screenshot ${i + 1}`}
+                className="absolute inset-0 h-full w-full object-cover object-top"
+                initial={{ opacity: 0, scale: 1.06 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.9, ease: EASE }}
+              />
+            </AnimatePresence>
+          ) : (
+            <Cover project={p} className="absolute inset-0 h-full w-full object-cover" />
+          )}
         </div>
       </div>
     </div>
   )
 }
 
-const FILTERS = ['All', 'AI/ML', 'Full Stack', 'Frontend', 'Mobile', 'Quantum']
+/* ---------------- Featured: cards that stack as you scroll ---------------- */
+function FeatureCard({ p, i, n, progress, stacked }) {
+  const ref = useRef(null)
+  const inView = useInView(ref, { margin: '-20% 0px' })
+  const scale = useTransform(progress, [i / n, 1], [1, 1 - (n - 1 - i) * 0.05])
+  const dim = useTransform(progress, [i / n, (i + 1) / n], [0, i === n - 1 ? 0 : 0.55])
 
-function ProjectIndex() {
-  const [filter, setFilter] = useState('All')
-  const fine = useMedia('(pointer: fine)')
-  const gl = useMemo(() => hasWebGL(), [])
-  const list = projects.filter((p) => filter === 'All' || p.category === filter)
-  const listRef = useRef(null)
+  // pointer tilt on the visual
+  const mx = useMotionValue(0)
+  const my = useMotionValue(0)
+  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-10, 10]), { stiffness: 120, damping: 18 })
+  const rx = useSpring(useTransform(my, [-0.5, 0.5], [8, -8]), { stiffness: 120, damping: 18 })
 
-  // never leave the floating preview behind when the list scrolls away
-  useEffect(() => {
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) preview.active = false
-    })
-    io.observe(listRef.current)
-    return () => {
-      io.disconnect()
-      preview.active = false
-    }
-  }, [])
-
-  return (
-    <div className="px-site mt-28 md:mt-40">
-      <div className="mb-10 flex flex-col justify-between gap-8 md:mb-14 md:flex-row md:items-end">
-        <Reveal text="The full *index*" className="t-wide text-[clamp(2.4rem,6vw,6rem)]" />
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter projects">
-          {FILTERS.map((f) => {
-            const count = f === 'All' ? projects.length : projects.filter((p) => p.category === f).length
-            const on = filter === f
-            return (
-              <button
-                key={f}
-                role="tab"
-                aria-selected={on}
-                onClick={() => setFilter(f)}
-                className={`relative rounded-full border px-4 py-2 text-sm transition-colors duration-500 ${on ? 'border-bone text-ink' : 'border-line text-bone-dim hover:border-bone/50 hover:text-bone'}`}
-              >
-                {on && <motion.span layoutId="filter-pill" className="absolute inset-0 -z-0 rounded-full bg-bone" transition={{ duration: 0.6, ease: EASE }} />}
-                <span className="relative">{f}<sup className="ml-1 font-mono text-[9px]">{count}</sup></span>
-              </button>
-            )
-          })}
+  const card = (
+    <motion.article
+      ref={ref}
+      style={stacked ? { scale, top: `calc(${i * 18}px)`, '--spot': p.accent } : { '--spot': p.accent }}
+      className="spotlight relative w-full origin-top overflow-hidden rounded-[1.75rem] border border-line bg-ink-2 md:h-[78vh]"
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect()
+        e.currentTarget.style.setProperty('--sx', `${e.clientX - r.left}px`)
+        e.currentTarget.style.setProperty('--sy', `${e.clientY - r.top}px`)
+      }}
+    >
+      <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(60% 70% at 85% 15%, ${p.accent}33, transparent 70%)` }} />
+      <div className="relative grid h-full grid-cols-1 md:grid-cols-12">
+        <div className="order-2 flex flex-col justify-between gap-6 p-6 md:order-1 md:col-span-5 md:p-8 lg:p-11">
+          <div>
+            <h3 className="t-wide text-[clamp(2.2rem,3.7vw,4rem)]">{p.title}</h3>
+            <p className="t-serif mt-3 text-[clamp(1.2rem,1.6vw,1.5rem)] leading-snug text-bone-dim">{p.short}</p>
+            <ul className="mt-5 space-y-2">
+              {p.highlights.slice(0, 2).map((h) => (
+                <li key={h} className="flex gap-3 text-sm leading-relaxed text-bone-dim">
+                  <span className="mt-[0.6em] h-px w-3 shrink-0 bg-signal" />
+                  {h}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <div className="mb-5 flex flex-wrap gap-1.5">
+              {p.stack.slice(0, 4).map((s) => (
+                <span key={s} className="chip !text-[10px]">{s}</span>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link to={`/work/${p.slug}`} className="btn-pill border-signal bg-signal !py-2.5 !text-ink before:!bg-bone">Case study →</Link>
+              <ProjectLinks p={p} />
+            </div>
+          </div>
         </div>
+
+        <Link
+          to={`/work/${p.slug}`}
+          data-cursor="Open"
+          className="relative order-1 block aspect-[16/11] [perspective:1200px] md:order-2 md:col-span-7 md:aspect-auto"
+          onPointerMove={(e) => {
+            const r = e.currentTarget.getBoundingClientRect()
+            mx.set((e.clientX - r.left) / r.width - 0.5)
+            my.set((e.clientY - r.top) / r.height - 0.5)
+          }}
+          onPointerLeave={() => {
+            mx.set(0)
+            my.set(0)
+          }}
+          aria-label={`${p.title} case study`}
+        >
+          <motion.div style={{ rotateX: rx, rotateY: ry }} className="h-full w-full">
+            <Mockup p={p} playing={inView} />
+          </motion.div>
+        </Link>
       </div>
+      {stacked && <motion.div style={{ opacity: dim }} className="pointer-events-none absolute inset-0 bg-ink" />}
+    </motion.article>
+  )
 
-      <ul ref={listRef} className="idx border-b border-line" onPointerLeave={() => (preview.active = false)}>
-        <AnimatePresence initial={false} mode="popLayout">
-          {list.map((p) => {
-            const gi = projects.indexOf(p)
-            return (
-              <motion.li
-                key={p.slug}
-                layout
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.6, ease: EASE }}
-                className="idx-row border-t border-line"
-              >
-                <Link
-                  to={`/work/${p.slug}`}
-                  data-cursor="View"
-                  onPointerEnter={() => {
-                    preview.index = gi
-                    preview.active = true
-                  }}
-                  onPointerLeave={() => (preview.active = false)}
-                  onClick={() => (preview.active = false)}
-                  className="group relative grid grid-cols-12 items-center gap-x-4 gap-y-3 py-6 md:py-8"
-                >
-                  <span className="absolute inset-0 -z-10 origin-bottom scale-y-0 bg-bone/[0.035] transition-transform duration-700 ease-expo group-hover:scale-y-100" />
-                  <span className="col-span-2 font-mono text-xs text-mute md:col-span-1">{String(gi + 1).padStart(2, '0')}</span>
-                  <span className="col-span-10 flex items-center gap-4 md:col-span-6">
-                    <span className="h-2 w-2 shrink-0 scale-0 rounded-full transition-transform duration-500 ease-expo group-hover:scale-100" style={{ background: p.accent }} />
-                    <span className="t-wide -ml-6 text-[clamp(1.7rem,4.2vw,4.2rem)] transition-transform duration-700 ease-expo group-hover:translate-x-6">{p.title}</span>
-                  </span>
-                  <span className="col-span-10 col-start-3 text-sm text-bone-dim md:col-span-3 md:col-start-auto">{p.short}</span>
-                  <span className="col-span-12 flex items-center justify-between gap-3 md:col-span-2 md:justify-end">
-                    <span className="chip">{p.category}</span>
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-line transition-all duration-700 ease-expo group-hover:rotate-45 group-hover:border-signal group-hover:bg-signal group-hover:text-ink">
-                      <Arrow className="h-4 w-4" />
-                    </span>
-                  </span>
-                  {!fine && (
-                    <span className="col-span-12 mt-2 block aspect-[16/9] overflow-hidden rounded-xl border border-line">
-                      <ProjectImage project={p} className="h-full w-full object-cover object-top" />
-                    </span>
-                  )}
-                </Link>
-              </motion.li>
-            )
-          })}
-        </AnimatePresence>
-      </ul>
+  if (!stacked) return <FadeIn>{card}</FadeIn>
+  return <div className={`sticky top-[11vh] flex h-[89vh] items-start ${i < n - 1 ? 'mb-[45vh]' : ''}`}>{card}</div>
+}
 
-      {fine && gl && (
-        <GLBoundary>
-          <Suspense fallback={null}>
-            <HoverPreview items={projects} />
-          </Suspense>
-        </GLBoundary>
-      )}
+function Featured({ items }) {
+  const stacked = useMedia('(min-width: 900px)')
+  const wrap = useRef(null)
+  const { scrollYProgress } = useScroll({ target: wrap, offset: ['start start', 'end end'] })
+  return (
+    <div ref={wrap} className={`px-site mt-14 md:mt-20 ${stacked ? '' : 'flex flex-col gap-10'}`}>
+      {items.map((p, i) => (
+        <FeatureCard key={p.slug} p={p} i={i} n={items.length} progress={scrollYProgress} stacked={stacked} />
+      ))}
     </div>
+  )
+}
+
+/* ---------------- Archive: image-led editorial grid ---------------- */
+const SPANS = ['md:col-span-7', 'md:col-span-5', 'md:col-span-5', 'md:col-span-7', 'md:col-span-4', 'md:col-span-4', 'md:col-span-4', 'md:col-span-12']
+
+function Tile({ p, n, span }) {
+  const phonesOnly = !p.images.some((im) => im.kind === 'desktop') && p.images.length > 0
+  const wide = span.includes('12')
+  return (
+    <FadeIn className={`group col-span-12 ${span}`}>
+      <Link
+        to={`/work/${p.slug}`}
+        data-cursor="Open"
+        className={`relative block overflow-hidden rounded-[1.25rem] border border-line bg-ink-3 ${wide ? 'aspect-[16/9] md:aspect-[21/8]' : 'aspect-[16/11]'}`}
+        aria-label={`${p.title} case study`}
+      >
+        <div className="absolute inset-0 transition-transform duration-[1.2s] ease-expo group-hover:scale-[1.04]">
+          {phonesOnly ? (
+            <div className="flex h-full items-end justify-center gap-[4%] px-[8%] pt-[8%]" style={{ background: `radial-gradient(circle at 50% 30%, ${p.accent}55, transparent 65%)` }}>
+              {p.images.slice(0, 3).map((im, k) => (
+                <img key={im.src} src={im.src} alt="" loading="lazy" className={`w-[26%] rounded-t-[1.2rem] border border-b-0 border-white/10 object-cover object-top shadow-2xl transition-transform duration-[1.2s] ease-expo ${k === 1 ? 'h-[92%] group-hover:-translate-y-3' : 'h-[80%] group-hover:-translate-y-1'}`} />
+              ))}
+            </div>
+          ) : p.images[0] ? (
+            <img src={p.images[0].src} alt={`${p.title} screenshot`} loading="lazy" className="h-full w-full object-cover object-top" />
+          ) : (
+            <Cover project={p} className="h-full w-full object-cover" />
+          )}
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent opacity-70 transition-opacity duration-700 group-hover:opacity-100" />
+        <span className="absolute bottom-4 right-4 flex h-12 w-12 translate-y-3 items-center justify-center rounded-full bg-signal text-ink opacity-0 transition-all duration-700 ease-expo group-hover:translate-y-0 group-hover:opacity-100">
+          ↗
+        </span>
+      </Link>
+      <div className={`mt-5 flex flex-col gap-4 ${wide ? 'md:flex-row md:items-start md:justify-between' : ''}`}>
+        <div className="min-w-0">
+          <h3 className="text-2xl font-medium tracking-tight md:text-[1.9rem]">
+            <Link to={`/work/${p.slug}`} className="link-u">{p.title}</Link>
+          </h3>
+          <p className="mt-1.5 max-w-[46ch] text-sm leading-relaxed text-bone-dim">{p.short}</p>
+        </div>
+        <ProjectLinks p={p} size="sm" className="shrink-0" />
+      </div>
+    </FadeIn>
   )
 }
 
 export default function Work() {
   const featured = projects.filter((p) => p.featured)
+  const rest = projects.filter((p) => !p.featured)
   return (
     <section id="work" data-shape="2" className="relative py-28 md:py-44">
       <div className="px-site">
-        <SectionLabel n="02" label="Selected work" right={`${projects.length} projects`} />
+        <SectionLabel n="02" label="Selected work" />
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <Reveal text="Selected *work*" className="t-wide text-[clamp(3.2rem,11vw,12rem)]" />
           <FadeIn className="max-w-[34ch] text-bone-dim md:pb-4">
-            AI agents, real-time platforms, commerce, quantum and 3D. The pieces that taught me the most, and the ones I'm proudest of.
+            GenAI agents, real-time platforms, commerce, quantum and 3D: the work I'm proudest of, with live links.
           </FadeIn>
         </div>
       </div>
-      <Showcase items={featured} />
-      <ProjectIndex />
+
+      <Featured items={featured} />
+
+      <div className="px-site mt-32 md:mt-44">
+        <div className="mb-12 flex flex-col justify-between gap-6 md:mb-16 md:flex-row md:items-end">
+          <Reveal text="More *projects*" className="t-wide text-[clamp(2.4rem,6vw,6rem)]" />
+          <FadeIn className="max-w-[32ch] text-bone-dim md:pb-2">Platforms, tools and experiments across AI, web and mobile.</FadeIn>
+        </div>
+        <div className="grid grid-cols-12 gap-x-6 gap-y-16 md:gap-y-20">
+          {rest.map((p, i) => (
+            <Tile key={p.slug} p={p} n={featured.length + i + 1} span={SPANS[i % SPANS.length]} />
+          ))}
+        </div>
+      </div>
     </section>
   )
 }

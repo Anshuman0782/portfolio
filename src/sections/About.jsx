@@ -66,14 +66,6 @@ function Portrait() {
           className="pointer-events-none absolute inset-0 rounded-[1.4rem] opacity-0 mix-blend-overlay transition-opacity duration-500 group-hover:opacity-100"
           style={{ background: glare }}
         />
-        <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full border border-line bg-ink/70 px-3 py-1.5 backdrop-blur" style={{ transform: 'translateZ(90px)' }}>
-          <span className="h-1.5 w-1.5 rounded-full bg-signal" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em]">{personalInfo.city}, IN</span>
-        </div>
-        <div className="absolute bottom-4 right-4 rounded-xl border border-line bg-ink/70 px-3 py-2 text-right backdrop-blur" style={{ transform: 'translateZ(110px)' }}>
-          <p className="text-sm">{personalInfo.name}</p>
-          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-mute">Full-Stack · AI/ML</p>
-        </div>
       </motion.div>
     </div>
   )
@@ -82,18 +74,18 @@ function Portrait() {
 const STATS = [
   { to: projects.length, suffix: '', label: 'Projects shipped' },
   { to: 4, suffix: '+', label: 'Years of coding' },
-  { to: 2, suffix: '', label: 'Dev internships' },
-  { to: 3, suffix: 'rd', label: 'ICDMAI Hackathon ’25' },
+  { to: 90, suffix: '%', label: 'Faster doc-to-web delivery' },
+  { to: 99, suffix: '%', label: 'Uptime on EEPC India' },
 ]
 
 export default function About() {
   return (
     <section id="about" data-shape="1" className="px-site relative py-28 md:py-44">
-      <SectionLabel n="01" label="About" right="Who I am" />
+      <SectionLabel n="01" label="About" />
 
       <ScrollWords
         className="max-w-[19em] font-display text-[clamp(1.85rem,4.4vw,4.4rem)] font-medium leading-[1.04] tracking-[-0.035em]"
-        text="I build software that *thinks* and *feels* fast. Real-time chat platforms, e-commerce engines, agentic AI that reads entire codebases, and a quantum lab that breaks RSA. Product-minded, detail-obsessed, *shipping* from Kolkata."
+        text="I build software that *thinks* and *feels* fast: GenAI and RAG systems that read entire codebases, real-time platforms, commerce engines and a quantum lab that breaks RSA."
       />
 
       <div className="mt-24 grid grid-cols-1 gap-14 md:mt-36 md:grid-cols-12 md:gap-8">

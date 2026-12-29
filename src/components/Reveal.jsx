@@ -89,16 +89,9 @@ function Word({ children, progress, range, italic }) {
   )
 }
 
-/** Section index header: (01) — About ———— */
-export function SectionLabel({ n, label, right }) {
-  return (
-    <FadeIn y={16} className="mb-10 flex items-center gap-4 md:mb-16">
-      <span className="label text-bone">({n})</span>
-      <span className="label">{label}</span>
-      <span className="h-px flex-1 bg-line" />
-      {right && <span className="label">{right}</span>}
-    </FadeIn>
-  )
+/** Section headers used to carry an index label; kept as a no-op so callers stay simple. */
+export function SectionLabel() {
+  return null
 }
 
 export { EASE }

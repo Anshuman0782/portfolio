@@ -7,7 +7,7 @@ import Loader from './components/Loader'
 import Home from './pages/Home'
 import Project from './pages/Project'
 import NotFound from './pages/NotFound'
-import { field, hasWebGL } from './lib/store'
+import { field, hasWebGL, shock } from './lib/store'
 import { initLenis, scrollTop } from './lib/lenis'
 import { GLBoundary, ReadyCtx } from './lib/context'
 
@@ -52,12 +52,23 @@ function Shell() {
       field.pointer.x = (e.clientX / window.innerWidth) * 2 - 1
       field.pointer.y = -((e.clientY / window.innerHeight) * 2 - 1)
     }
+    const down = (e) => {
+      if (e.target.closest?.('input, textarea, select')) return
+      shock((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1))
+    }
     window.addEventListener('pointermove', move, { passive: true })
+    window.addEventListener('pointerdown', down, { passive: true })
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
-    return () => window.removeEventListener('pointermove', move)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerdown', down)
+    }
   }, [])
 
-  const onReady = useCallback(() => setReady(true), [])
+  const onReady = useCallback(() => {
+    field.ready = true
+    setReady(true)
+  }, [])
   const onDone = useCallback(() => setLoaderGone(true), [])
 
   return (

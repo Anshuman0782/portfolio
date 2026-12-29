@@ -1,10 +1,11 @@
-import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
+import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useReady } from '../lib/context'
-import { personalInfo, projects } from '../data/portfolioData'
+import { personalInfo } from '../data/portfolioData'
 import { EASE } from '../components/Reveal'
-import Magnetic from '../components/Magnetic'
 import { scrollToId } from '../lib/lenis'
+import { field, reducedMotion } from '../lib/store'
+import SignalRings from '../components/SignalRings'
 
 // Scales a single line of text so it exactly fills its container's width.
 function useFit(deps = []) {
@@ -33,11 +34,11 @@ function useFit(deps = []) {
   return { box, text, size }
 }
 
-function Chars({ text, play, delay = 0, className = '' }) {
+function Chars({ text, play, delay = 0, className = '', refs }) {
   return (
     <span className={`inline-flex ${className}`} aria-hidden="true">
       {[...text].map((c, i) => (
-        <span key={i} className="inline-block overflow-hidden pb-[0.06em] -mb-[0.06em]">
+        <span key={i} ref={refs ? (el) => (refs.current[i] = el) : undefined} className="inline-block origin-bottom overflow-hidden pb-[0.06em] -mb-[0.06em] will-change-transform">
           <motion.span
             className="inline-block"
             initial={{ y: '108%' }}
@@ -52,49 +53,44 @@ function Chars({ text, play, delay = 0, className = '' }) {
   )
 }
 
-function RoleTicker() {
-  const [i, setI] = useState(0)
+/* Letters stretch toward the cursor like a magnetic lens, and drift apart
+   as the hero scrolls away. Pure transforms, so the fitted width never changes. */
+function useLetterField(refs, progress, active) {
   useEffect(() => {
-    const id = setInterval(() => setI((v) => (v + 1) % personalInfo.roles.length), 2600)
-    return () => clearInterval(id)
-  }, [])
-  return (
-    <span className="relative inline-block h-[1.3em] overflow-hidden align-bottom">
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={i}
-          initial={{ y: '100%' }}
-          animate={{ y: '0%' }}
-          exit={{ y: '-100%' }}
-          transition={{ duration: 0.45, ease: EASE }}
-          className="block whitespace-nowrap text-bone"
-        >
-          {personalInfo.roles[i]}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  )
-}
-
-function Badge() {
-  const txt = 'OPEN TO WORK ✺ FULL-STACK ✺ AI/ML ✺ '
-  return (
-    <Magnetic strength={0.25}>
-      <button onClick={() => scrollToId('contact')} className="group relative block h-28 w-28 md:h-36 md:w-36" aria-label="Get in touch" data-cursor="Hire">
-        <svg viewBox="0 0 100 100" className="spin-slow absolute inset-0 h-full w-full">
-          <defs>
-            <path id="badge-c" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
-          </defs>
-          <text className="fill-bone font-mono text-[7.2px] tracking-[0.12em]">
-            <textPath href="#badge-c">{txt}</textPath>
-          </text>
-        </svg>
-        <span className="absolute inset-[30%] flex items-center justify-center rounded-full bg-signal text-ink transition-transform duration-700 ease-expo group-hover:scale-110">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="-rotate-45 transition-transform duration-700 ease-expo group-hover:rotate-0"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-        </span>
-      </button>
-    </Magnetic>
-  )
+    if (!active || reducedMotion() || !window.matchMedia('(pointer: fine)').matches) return
+    const cur = refs.current.map(() => ({ k: 0 }))
+    let mx = -9999
+    let my = -9999
+    let raf
+    const move = (e) => {
+      mx = e.clientX
+      my = e.clientY
+    }
+    const loop = () => {
+      const p = progress.get()
+      const n = refs.current.length
+      refs.current.forEach((el, i) => {
+        if (!el) return
+        const r = el.getBoundingClientRect()
+        const dx = mx - (r.left + r.width / 2)
+        const dy = my - (r.top + r.height / 2)
+        const target = Math.exp(-(dx * dx) / (2 * 150 * 150)) * Math.exp(-(dy * dy) / (2 * 260 * 260))
+        const c = cur[i]
+        c.k += (target - c.k) * 0.14
+        const spread = (i - (n - 1) / 2) * p * 46
+        const skew = Math.max(-1, Math.min(1, dx / 220)) * -c.k * 7
+        el.style.transform = `translate3d(${spread}px, ${-c.k * 3}%, 0) scaleY(${1 + c.k * 0.24}) skewX(${skew}deg)`
+        el.style.filter = p > 0.02 ? `blur(${p * 6}px)` : ''
+      })
+      raf = requestAnimationFrame(loop)
+    }
+    window.addEventListener('pointermove', move, { passive: true })
+    raf = requestAnimationFrame(loop)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('pointermove', move)
+    }
+  }, [refs, progress, active])
 }
 
 export default function Hero() {
@@ -102,10 +98,13 @@ export default function Hero() {
   const ref = useRef(null)
   const { box, text, size } = useFit()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const x1 = useTransform(scrollYProgress, [0, 1], ['0%', '-16%'])
-  const x2 = useTransform(scrollYProgress, [0, 1], ['0%', '12%'])
-  const fade = useTransform(scrollYProgress, [0, 0.6], [1, 0])
-  const year = new Date().getFullYear()
+  const x1 = useTransform(scrollYProgress, [0, 1], ['0%', '-10%'])
+  const x2 = useTransform(scrollYProgress, [0, 1], ['0%', '10%'])
+  const fade = useTransform(scrollYProgress, [0, 0.5], [1, 0])
+  const letters = useRef([])
+  useMotionValueEvent(scrollYProgress, 'change', (v) => (field.hero = Math.min(1, v * 1.1)))
+  useEffect(() => () => (field.hero = 0), [])
+  useLetterField(letters, scrollYProgress, play && !!size)
 
   const meta = (d) => ({
     initial: { opacity: 0, y: 14 },
@@ -114,62 +113,43 @@ export default function Hero() {
   })
 
   return (
-    <section id="top" data-shape="0" ref={ref} className="px-site relative flex min-h-[100svh] flex-col justify-between overflow-hidden pb-6 pt-28 md:pb-8 md:pt-32">
-      {/* top meta row */}
-      <motion.div style={{ opacity: fade }} className="grid grid-cols-2 gap-6 md:grid-cols-12">
-        <motion.div {...meta(0.6)} className="col-span-1 md:col-span-3">
-          <p className="label text-bone">(Portfolio ©{year})</p>
-          <p className="label mt-1">Index — {String(projects.length).padStart(2, '0')} projects</p>
-        </motion.div>
-        <motion.p {...meta(0.7)} className="order-3 col-span-2 max-w-[34ch] text-[15px] leading-relaxed text-bone-dim md:order-none md:col-span-4 md:col-start-5">
-          {personalInfo.tagline}
+    <section id="top" data-shape="0" ref={ref} className="px-site relative flex min-h-[100svh] items-end overflow-hidden pb-12 pt-28 md:items-center md:pb-10">
+      <SignalRings className="-z-[1]" />
+
+      {/* Left column holds all the copy; the 3D core owns the right side */}
+      <div className="relative w-full md:w-[60%] lg:w-[57%]">
+        <motion.p {...meta(0.8)} className="inline-flex items-center gap-2.5 rounded-full border border-line bg-ink/40 px-4 py-2 text-sm text-bone backdrop-blur">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-70" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-signal" />
+          </span>
+          {personalInfo.availability}
         </motion.p>
-        <motion.div {...meta(0.8)} className="col-span-1 text-right md:col-span-3 md:col-start-10">
-          <p className="label inline-flex items-center gap-2 text-bone">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-70" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-signal" />
+
+        <h1 className="mt-7 select-none md:mt-9" aria-label={personalInfo.name}>
+          <motion.span ref={box} style={{ x: x1 }} className="block w-full">
+            <span ref={text} className="t-wide inline-block whitespace-nowrap uppercase leading-[0.86] text-bone" style={{ fontSize: size ? `${size}px` : '9vw', visibility: size ? 'visible' : 'hidden' }}>
+              <Chars text={personalInfo.firstName} play={play && !!size} delay={0.1} refs={letters} />
             </span>
-            {personalInfo.availability}
-          </p>
-          <p className="label mt-1">{personalInfo.coords}</p>
-        </motion.div>
-      </motion.div>
-
-      {/* name */}
-      <h1 className="relative my-10 select-none" aria-label={personalInfo.name}>
-        <motion.span ref={box} style={{ x: x1 }} className="block w-full mix-blend-difference">
-          <span ref={text} className="t-wide inline-block whitespace-nowrap uppercase text-bone" style={{ fontSize: size ? `${size}px` : '15vw', visibility: size ? 'visible' : 'hidden' }}>
-            <Chars text={personalInfo.firstName} play={play && !!size} delay={0.1} />
-          </span>
-        </motion.span>
-        <span className="mt-[1vw] flex items-center justify-end gap-[3vw]">
-          <motion.span {...meta(1.1)} className="hidden md:block">
-            <Badge />
           </motion.span>
-          <motion.span style={{ x: x2 }} className="t-serif block text-[22vw] leading-[0.8] text-bone mix-blend-difference md:text-[17.5vw]">
-            <Chars text={personalInfo.lastName} play={play} delay={0.35} />
+          <motion.span
+            style={{ x: x2, fontSize: size ? `${size * 1.18}px` : '10vw', visibility: size ? 'visible' : 'hidden' }}
+            className="t-serif block text-right leading-[0.9] text-bone"
+          >
+            <Chars text={personalInfo.lastName} play={play && !!size} delay={0.35} />
           </motion.span>
-        </span>
-      </h1>
+        </h1>
 
-      {/* bottom row */}
-      <motion.div style={{ opacity: fade }} className="grid grid-cols-2 items-end gap-6 md:grid-cols-12">
-        <motion.button {...meta(1.2)} onClick={() => scrollToId('about')} className="group col-span-1 flex items-center gap-3 text-left md:col-span-3" aria-label="Scroll to about">
-          <span className="relative h-12 w-px overflow-hidden bg-line">
-            <motion.span className="absolute left-0 top-0 h-1/2 w-px bg-signal" animate={{ y: ['-100%', '200%'] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }} />
-          </span>
-          <span className="label group-hover:text-bone">Scroll to explore</span>
-        </motion.button>
-        <motion.div {...meta(1.3)} className="col-span-2 order-first text-[clamp(1.1rem,1.6vw,1.4rem)] md:order-none md:col-span-5 md:col-start-5">
-          <span className="text-mute">Currently — </span>
-          <RoleTicker />
+        <motion.div style={{ opacity: fade }} className="mt-8 flex flex-col gap-6 md:mt-10 sm:flex-row sm:items-center sm:justify-between">
+          <motion.p {...meta(1.2)} className="max-w-[30rem] text-[clamp(1.05rem,1.4vw,1.3rem)] leading-snug text-bone-dim">
+            {personalInfo.headline}
+          </motion.p>
+          <motion.div {...meta(1.35)} className="flex shrink-0 gap-3">
+            <a href={personalInfo.resumeUrl} target="_blank" rel="noreferrer" className="btn-pill">Résumé ↗</a>
+            <button onClick={() => scrollToId('work')} className="btn-pill border-signal bg-signal !text-ink before:!bg-bone">View work</button>
+          </motion.div>
         </motion.div>
-        <motion.div {...meta(1.4)} className="col-span-1 flex justify-end gap-3 md:col-span-3 md:col-start-10">
-          <a href={personalInfo.resumeUrl} target="_blank" rel="noreferrer" className="btn-pill hidden sm:inline-flex">Résumé ↗</a>
-          <button onClick={() => scrollToId('work')} className="btn-pill border-signal bg-signal !text-ink before:!bg-bone">View work</button>
-        </motion.div>
-      </motion.div>
+      </div>
     </section>
   )
 }

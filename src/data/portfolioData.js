@@ -7,17 +7,21 @@ export const personalInfo = {
   name: 'Anshuman Sarkar',
   firstName: 'Anshuman',
   lastName: 'Sarkar',
-  roles: ['Full-Stack Developer', 'AI & ML Engineer', 'RAG & Agent Builder', 'Real-time Systems'],
-  tagline: 'Full-stack developer and AI/ML engineer building real-time products, agentic AI and interfaces that feel alive.',
-  bio: "I'm a full-stack developer with 4+ years of coding experience, crafting high-performance applications end to end. I specialise in the React ecosystem and Node.js backends, and I build with LLMs, RAG and agents. I care about clean architecture and UX that people enjoy. Currently open to full-time roles and interesting freelance projects.",
+  headline: 'AI/ML Engineer & Full-Stack MERN Developer',
+  roles: ['AI/ML Engineer', 'Full-Stack Developer', 'RAG & Agent Builder'],
+  tagline: 'AI/ML engineer and full-stack developer building GenAI apps, RAG pipelines and fast, modern web platforms.',
+  bio: 'AI/ML and full-stack developer pursuing an M.Sc. in Computer Science, with hands-on experience in GenAI applications, RAG pipelines, LangChain, LangGraph and MERN development. I build scalable AI-powered apps, REST APIs and modern web platforms with Python, JavaScript, React, Node.js and vector databases. I care about software engineering, LLM systems and intelligent automation.',
   location: 'Kolkata, West Bengal, India',
   city: 'Kolkata',
-  coords: '22.57° N, 88.36° E',
   timezone: 'Asia/Kolkata',
   email: 'anshumansarkar700@gmail.com',
+  phone: '+91 7047586637',
   resumeUrl: '/resume.pdf',
   availability: 'Open to opportunities',
   avatarUrl: '/avatar.png',
+  // Contact form delivery (FormSubmit, no backend needed). The first message triggers a
+  // one-time confirmation email to this address; click it once and the form is live.
+  formEndpoint: 'https://formsubmit.co/ajax/anshumansarkar700@gmail.com',
 }
 
 export const socialLinks = [
@@ -26,65 +30,33 @@ export const socialLinks = [
   { label: 'X / Twitter', handle: '@sarkar97711', url: 'https://x.com/sarkar97711' },
 ]
 
-// Each category becomes one row of keys on the 3D keyboard.
+// Each category becomes one row of keys on the 3D keyboard (7 keys per row).
+// `more` lists the rest of the toolkit shown underneath.
 export const skills = [
   {
     category: 'Languages',
     key: 'LANG',
-    items: [
-      { name: 'C', level: 85 },
-      { name: 'C++', level: 88 },
-      { name: 'Java', level: 82 },
-      { name: 'Python', level: 85 },
-      { name: 'PHP', level: 75 },
-      { name: 'SQL', level: 80 },
-      { name: 'JavaScript', level: 90 },
-    ],
+    items: ['Python', 'JavaScript', 'Java', 'C++', 'C', 'SQL', 'PHP'],
+    more: [],
   },
   {
-    category: 'Web & Cloud',
-    key: 'WEB',
-    items: [
-      { name: 'React', level: 95 },
-      { name: 'Node.js / Express', level: 88 },
-      { name: 'MongoDB', level: 85 },
-      { name: 'REST API', level: 85 },
-      { name: 'Socket.IO', level: 80 },
-      { name: 'AWS', level: 75 },
-      { name: 'Render', level: 78 },
-    ],
-  },
-  {
-    category: 'AI & ML',
+    category: 'AI/ML & GenAI',
     key: 'AI/ML',
-    items: [
-      { name: 'Machine Learning', level: 80 },
-      { name: 'Deep Learning', level: 78 },
-      { name: 'MLOps', level: 80 },
-      { name: 'LLM Integration', level: 88 },
-      { name: 'RAG', level: 90 },
-      { name: 'AI Agents', level: 70 },
-      { name: 'Vector DBs', level: 70 },
-    ],
+    items: ['LLMs', 'RAG', 'LangChain', 'LangGraph', 'Vector DBs', 'Hugging Face', 'Deep Learning'],
+    more: ['NLP', 'Prompt Engineering', 'Transformers', 'ChromaDB', 'Pinecone', 'FastAPI', 'Pydantic'],
   },
   {
-    category: 'Tools',
-    key: 'TOOLS',
-    items: [
-      { name: 'Git / GitHub', level: 95 },
-      { name: 'Docker', level: 75 },
-      { name: 'Postman', level: 90 },
-      { name: 'VS Code', level: 95 },
-      { name: 'Compass', level: 85 },
-      { name: 'Firebase', level: 80 },
-      { name: 'Linux / Shell', level: 80 },
-    ],
+    category: 'Web Development',
+    key: 'WEB',
+    items: ['React.js', 'Next.js', 'Node.js', 'Express.js', 'REST APIs', 'Tailwind CSS', 'WebSockets'],
+    more: ['HTML5 / CSS3', 'Three.js'],
   },
-]
-
-export const techStack = [
-  'React', 'Next.js', 'Node.js', 'Python', 'LangGraph', 'RAG', 'Socket.IO',
-  'MongoDB', 'PostgreSQL', 'Three.js', 'Docker', 'AWS', 'Qiskit', 'React Native',
+  {
+    category: 'Data, Cloud & Tools',
+    key: 'OPS',
+    items: ['MongoDB', 'MySQL', 'Docker', 'AWS', 'Vercel', 'Git / GitHub', 'Postman'],
+    more: ['Render', 'CI/CD', 'VS Code', 'Jupyter'],
+  },
 ]
 
 // images live in /public/work. kind: 'desktop' | 'mobile'
@@ -98,16 +70,16 @@ export const projects = [
     description:
       'An agentic generative-AI platform that works inside a GitHub repository. It finds faults and broken code, explains any piece of logic, maps the whole codebase into an ER diagram, writes code and README files, and can commit and push changes automatically, so developers spend less time on project upkeep.',
     highlights: [
-      'Detects faults, bugs and error-prone code across a whole repo',
+      'Semantic code search, automated review and bug detection: 45% less manual review on repos with 1,000+ files',
+      'Multilingual ChromaDB pipelines with sub-second query latency, 60% faster than keyword search',
       'Auto-commits and pushes fixes back to GitHub',
       'Generates an ER / architecture diagram of the codebase',
-      'Answers "where is this logic?" with codebase-aware RAG',
       'Generates code and README files on demand',
     ],
     category: 'AI/ML',
     platform: 'Web app',
     year: '2026',
-    stack: ['Python', 'LangGraph', 'LangChain', 'RAG', 'Vector DB', 'MongoDB', 'React'],
+    stack: ['Python', 'LangGraph', 'LangChain', 'RAG', 'ChromaDB', 'Next.js', 'MongoDB'],
     githubUrl: 'https://github.com/Anshuman0782/RepoMind-AI',
     images: [img('repomind-1'), img('repomind-2'), img('repomind-3'), img('repomind-4')],
     accent: '#F5A524',
@@ -170,6 +142,7 @@ export const projects = [
     category: 'Frontend',
     platform: 'Landing page',
     stack: ['React', 'Three.js', 'Tailwind'],
+    liveUrl: 'https://hari-gosh-ghee.vercel.app/',
     images: [img('hari-ghosh-1'), img('hari-ghosh-2'), img('hari-ghosh-3'), img('hari-ghosh-4'), img('hari-ghosh-5')],
     accent: '#E0A43A',
     featured: true,
@@ -184,12 +157,12 @@ export const projects = [
       "Runs Shor's algorithm on real Qiskit circuits",
       'Step-by-step RSA attack report: factorisation to private key',
       'Interactive quantum-circuit visualisation',
-      'Live progress streamed from the Python backend',
+      'Three modular attack simulations; React on Vercel, Node.js + Python API on Render with CI/CD',
     ],
     category: 'Quantum',
     platform: 'Web app',
     year: '2026',
-    stack: ['Python', 'IBM Qiskit', 'Flask', 'React', 'WebSockets'],
+    stack: ['React', 'Node.js', 'Python', 'IBM Qiskit', 'Flask'],
     liveUrl: 'https://quantumrsa.vercel.app/',
     githubUrl: 'https://github.com/Anshuman0782/Quantum-Shor-s-Algorithm-Frontend',
     images: [img('quantum-cryptanalysis-lab-1'), img('quantum-cryptanalysis-lab-2'), img('quantum-cryptanalysis-lab-3')],
@@ -318,7 +291,8 @@ export const projects = [
     description:
       'An AI-based system that uses computer vision to detect free parking spaces and assist automated parking. A CNN reads camera frames to classify each spot, and a web dashboard presents the results.',
     highlights: [
-      'CNN-based parking-space detection with OpenCV',
+      'CNN model with 88% prediction accuracy for real-time parking availability',
+      'REST API serving predictions in under 200 ms',
       'Web dashboard built with React, Node.js and MongoDB',
     ],
     category: 'AI/ML',
@@ -326,7 +300,7 @@ export const projects = [
     year: '2024',
     stack: ['Python', 'OpenCV', 'CNN', 'React', 'Node.js', 'MongoDB'],
     liveUrl: 'https://drive.google.com/drive/u/1/folders/1MscNXPt63ey16pDnM12VF10flUvZOMxK',
-    images: [],
+    images: [img('autopark-iq-1'), img('autopark-iq-2')],
     accent: '#F97316',
     mono: 'AP',
   },
@@ -346,7 +320,7 @@ export const projects = [
     year: '2023',
     stack: ['HTML', 'CSS', 'JavaScript', 'Web Crypto API'],
     liveUrl: 'https://filehider.netlify.app/',
-    images: [],
+    images: [img('secure-file-locker-1')],
     accent: '#F43F5E',
     mono: 'SF',
   },
@@ -354,50 +328,48 @@ export const projects = [
 
 export const experience = [
   {
-    company: 'Andreal, Kolkata (On-site)',
-    role: 'Full Stack Developer',
+    company: 'Andreal',
+    location: 'Kolkata · On-site',
+    role: 'AI Full Stack Developer',
     period: '2026 — Present',
-    description:
-      'Developed and maintained 10+ full-stack web applications, including the EEPC India government client project, ensuring 99% uptime. Automated PDF-to-webpage conversion using Python, reducing turnaround time from 10 days to under 1 day (90% faster). Built end-to-end web solutions for 20+ clients, reducing average delivery time by 20%. Developed an LLM- and Python-powered automated content extraction system to fetch structured product data from e-commerce websites.',
-    tags: ['React', 'Node.js', 'Python', 'MongoDB', 'MySQL', 'LLM', 'Next.js'],
-  },
-  {
-    company: 'TATA Group × Forage',
-    role: 'GenAI-Powered Data Analytics, Virtual Experience',
-    period: 'Apr 2026',
-    description:
-      'Completed a virtual experience program focused on AI-driven data analytics, exploratory data analysis, predictive delinquency modelling and business reporting for collections strategy optimisation.',
-    tags: ['Generative AI', 'Data Analytics', 'Predictive Modelling', 'BI'],
-  },
-  {
-    company: 'ICDMAI Hackathon 2025',
-    role: '3rd Position Winner',
-    period: 'Nov 2025',
-    description:
-      'Secured 3rd position at ICDMAI Hackathon 2025 in Kolkata by building data-driven strategies to prevent customer attrition for home security solutions, using analytics and predictive insights.',
-    tags: ['Data Analytics', 'Predictive Analysis', 'Teamwork'],
+    points: [
+      'Automated PDF-to-webpage conversion with Python, cutting turnaround from 10 days to under 1 day (90% faster).',
+      'Built a Zoho CRM automation pipeline that pulls large-scale CRM data and triggers context-based email dispatch.',
+      'Maintain the EEPC India government client project with AI-assisted workflows, at 99% uptime.',
+    ],
+    tags: ['Python', 'React', 'Node.js', 'LLMs', 'Zoho CRM', 'MySQL'],
   },
   {
     company: 'Prodigy InfoTech',
+    location: 'Mumbai · Remote',
     role: 'Web Developer Intern',
-    period: 'Sept 2024',
-    description:
-      'Designed and implemented front-end and back-end features for 5+ web applications, collaborating with cross-functional teams and reducing future development time by 30%.',
+    period: 'Sep 2024',
+    points: [
+      'Built a reusable React + Node.js component library used across 5 web apps, cutting feature time by 30% and UI bugs by 20%.',
+      'Developed and integrated 8+ REST APIs with Express and MongoDB for auth and CRUD.',
+    ],
     tags: ['React', 'Node.js', 'Express', 'MongoDB'],
   },
   {
     company: 'SkillCraft Technology',
+    location: 'Remote',
     role: 'Web Developer Intern',
     period: 'Aug 2024',
-    description:
-      'Led project planning initiatives that streamlined workflows and improved team collaboration, delivering 10 major projects on schedule and increasing team productivity by 25%.',
-    tags: ['React', 'JavaScript', 'Node.js', 'Planning'],
+    points: ['Led project planning that streamlined team workflows and helped deliver 10 projects on schedule.'],
+    tags: ['React', 'JavaScript', 'Node.js'],
   },
 ]
 
+export const achievements = [
+  { title: 'WB JECA 2025', detail: 'All-state rank 121', year: '2025' },
+  { title: 'ICDMAI Hackathon 2025', detail: '3rd position: ML-based predictive analytics for customer attrition', year: '2025' },
+  { title: 'TATA Group × Forage', detail: 'GenAI-powered data analytics virtual experience', year: '2026' },
+  { title: 'Quantum in Biology', detail: 'Workshop at Ramakrishna Mission Vidyamandira', year: '' },
+]
+
 export const education = [
-  { school: 'University of Calcutta', degree: 'Master of Computer Science', period: '2024 — 2026' },
-  { school: 'Asutosh College', degree: 'B.Sc. Computer Science', period: '2021 — 2024' },
+  { school: 'University of Calcutta', degree: 'M.Sc. in Computer Science', period: '2024 — 2026' },
+  { school: 'Asutosh College, University of Calcutta', degree: 'B.Sc. in Computer Science', period: '2021 — 2024' },
 ]
 
 export const sections = [

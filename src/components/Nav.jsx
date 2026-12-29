@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { personalInfo, sections, socialLinks } from '../data/portfolioData'
-import { on, useClock } from '../lib/store'
+import { on } from '../lib/store'
 import { getLenis, scrollToId } from '../lib/lenis'
 import Magnetic from './Magnetic'
 import { EASE } from './Reveal'
@@ -29,8 +29,9 @@ export default function Nav() {
   const [active, setActive] = useState('')
   const [open, setOpen] = useState(false)
   const [hiddenBar, setHiddenBar] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [hover, setHover] = useState('')
   const goTo = useGoTo()
-  const time = useClock(personalInfo.timezone)
   const { pathname } = useLocation()
 
   useEffect(() => on('section', setActive), [])
@@ -41,6 +42,7 @@ export default function Nav() {
     let last = window.scrollY
     const fn = () => {
       const y = window.scrollY
+      setScrolled(y > 40)
       setHiddenBar(y > 200 && y > last + 2)
       if (y < last - 2) setHiddenBar(false)
       last = y
@@ -64,43 +66,63 @@ export default function Nav() {
   return (
     <>
       <motion.header
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: hiddenBar && !open ? -100 : 0, opacity: 1 }}
+        initial={{ y: -90, opacity: 0 }}
+        animate={{ y: hiddenBar && !open ? -110 : 0, opacity: 1 }}
         transition={{ duration: 0.8, ease: EASE }}
-        className="px-site fixed inset-x-0 top-0 z-50 flex items-center justify-between py-5 mix-blend-difference md:py-6"
+        className="px-site pointer-events-none fixed inset-x-0 top-0 z-50 flex items-center justify-between py-4 md:py-5"
       >
-        <Link to="/" onClick={(e) => { if (pathname === '/') { e.preventDefault(); scrollToId('top') } }} className="group flex items-center gap-3 text-bone" aria-label="Home">
-          <span className="relative flex h-9 w-9 items-center justify-center rounded-full border border-bone/40 text-[13px] font-semibold tracking-tight transition-colors duration-500 group-hover:border-bone">
-            <span className="t-serif text-base">a</span>S
+        <Link
+          to="/"
+          onClick={(e) => { if (pathname === '/') { e.preventDefault(); scrollToId('top') } }}
+          className={`group pointer-events-auto flex items-center gap-3 rounded-full border py-1.5 pl-1.5 pr-4 transition-colors duration-500 ${scrolled || open ? 'border-line bg-ink/70 backdrop-blur-xl' : 'border-transparent'}`}
+          aria-label="Home"
+        >
+          <span className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-bone text-[13px] font-semibold tracking-tight text-ink">
+            <span className="absolute inset-0 translate-y-full rounded-full bg-signal transition-transform duration-500 ease-expo group-hover:translate-y-0" />
+            <span className="relative"><span className="t-serif text-base">a</span>S</span>
           </span>
-          <span className="hidden text-sm leading-tight sm:block">
-            <Roll>{personalInfo.name}</Roll>
-            <span className="block text-[11px] text-bone/50">Full-Stack & AI/ML Engineer</span>
-          </span>
+          <span className="hidden text-sm font-medium text-bone sm:block"><Roll>{personalInfo.name}</Roll></span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Sections">
-          {sections.map((s) => (
-            <button key={s.id} onClick={() => go(s.id)} className="group relative flex items-baseline gap-1.5 px-3 py-2 text-sm text-bone">
-              <span className="font-mono text-[10px] text-bone/45">{s.n}</span>
-              <Roll>{s.label}</Roll>
-              <span className={`absolute inset-x-3 -bottom-0.5 h-px origin-left bg-bone transition-transform duration-700 ease-expo ${active === s.id && pathname === '/' ? 'scale-x-100' : 'scale-x-0'}`} />
-            </button>
-          ))}
+        <nav
+          className={`pointer-events-auto absolute left-1/2 hidden -translate-x-1/2 items-center rounded-full border p-1 transition-colors duration-500 lg:flex ${scrolled ? 'border-line bg-ink/70 backdrop-blur-xl' : 'border-line/60 bg-ink/30 backdrop-blur-md'}`}
+          aria-label="Sections"
+          onPointerLeave={() => setHover('')}
+        >
+          {sections.map((s) => {
+            const on = (hover || (pathname === '/' ? active : '')) === s.id
+            return (
+              <button
+                key={s.id}
+                onClick={() => go(s.id)}
+                onPointerEnter={() => setHover(s.id)}
+                className={`relative rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-300 ${on ? 'text-ink' : 'text-bone-dim hover:text-bone'}`}
+                aria-current={active === s.id && pathname === '/' ? 'true' : undefined}
+              >
+                {on && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-bone" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+                <span className="relative">{s.label}</span>
+              </button>
+            )
+          })}
         </nav>
 
-        <div className="flex items-center gap-4 text-bone">
-          <span className="hidden font-mono text-[11px] uppercase tracking-[0.12em] text-bone/60 md:block">
-            KOL <span className="text-bone">{time}</span> IST
-          </span>
+        <div className="pointer-events-auto flex items-center gap-2">
+          <a
+            href={personalInfo.resumeUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={`hidden rounded-full border px-4 py-2.5 text-[13px] font-medium text-bone transition-colors duration-500 hover:border-bone md:inline-flex ${scrolled ? 'border-line bg-ink/70 backdrop-blur-xl' : 'border-line/60'}`}
+          >
+            <Roll>Résumé ↗</Roll>
+          </a>
           <Magnetic className="hidden lg:inline-block">
-            <button onClick={() => go('contact')} className="btn-pill !py-2.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-signal" /> Let's talk
+            <button onClick={() => go('contact')} className="btn-pill border-signal bg-signal !py-2.5 !text-[13px] !text-ink before:!bg-bone">
+              Let's talk
             </button>
           </Magnetic>
           <button
             onClick={() => setOpen((o) => !o)}
-            className="flex h-11 items-center gap-3 rounded-full border border-bone/40 px-4 text-sm lg:hidden"
+            className="flex h-11 items-center gap-3 rounded-full border border-line bg-ink/70 px-4 text-sm text-bone backdrop-blur-xl lg:hidden"
             aria-expanded={open}
             aria-label="Menu"
           >
@@ -143,6 +165,7 @@ export default function Nav() {
               {socialLinks.map((s) => (
                 <a key={s.label} href={s.url} target="_blank" rel="noreferrer" className="link-u">{s.label}</a>
               ))}
+              <a href={personalInfo.resumeUrl} target="_blank" rel="noreferrer" className="link-u">Résumé</a>
               <a href={`mailto:${personalInfo.email}`} className="link-u">Email</a>
             </motion.div>
           </motion.div>

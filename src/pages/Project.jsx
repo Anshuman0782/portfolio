@@ -106,7 +106,7 @@ export default function Project() {
             <span className="flex h-10 w-10 items-center justify-center rounded-full border border-line transition-colors group-hover:border-bone">←</span>
             <span className="roll"><span>All work</span><span aria-hidden="true">All work</span></span>
           </Link>
-          <span className="label">Project {String(idx + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
+          <span />
         </FadeIn>
 
         <div className="flex items-center gap-3">
@@ -143,7 +143,7 @@ export default function Project() {
 
       <section className="px-site mt-24 grid grid-cols-1 gap-10 md:mt-40 md:grid-cols-12">
         <FadeIn className="md:col-span-3">
-          <p className="label">(01) Overview</p>
+          <p className="label">Overview</p>
         </FadeIn>
         <FadeIn className="md:col-span-8 md:col-start-5">
           <p className="text-[clamp(1.35rem,2.3vw,2.1rem)] leading-[1.35] tracking-tight text-bone">{p.description}</p>
@@ -152,7 +152,7 @@ export default function Project() {
 
       <section className="px-site mt-24 grid grid-cols-1 gap-10 md:mt-32 md:grid-cols-12">
         <FadeIn className="md:col-span-3">
-          <p className="label">(02) What it does</p>
+          <p className="label">What it does</p>
         </FadeIn>
         <ol className="md:col-span-8 md:col-start-5">
           {p.highlights.map((h, i) => (
@@ -166,7 +166,7 @@ export default function Project() {
 
       <section className="px-site mt-24 grid grid-cols-1 gap-10 md:mt-32 md:grid-cols-12">
         <FadeIn className="md:col-span-3">
-          <p className="label">(03) Built with</p>
+          <p className="label">Built with</p>
         </FadeIn>
         <FadeIn className="flex flex-wrap gap-3 md:col-span-8 md:col-start-5">
           {p.stack.map((s) => (
@@ -178,7 +178,7 @@ export default function Project() {
       {(desktop.length > 0 || mobile.length > 0) && (
         <section className="px-site mt-24 md:mt-36">
           <FadeIn className="mb-10 flex items-center gap-4">
-            <span className="label">(04) Gallery</span>
+            <span className="label">Gallery</span>
             <span className="h-px flex-1 bg-line" />
           </FadeIn>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">

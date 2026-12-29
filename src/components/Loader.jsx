@@ -1,68 +1,79 @@
-import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
-import { EASE } from './Reveal'
+import { personalInfo } from '../data/portfolioData'
 
-const WORDS = ['Design', 'Code', 'Models', 'Signals', 'Ship']
+const SHUTTERS = 5
 
-// Count-up intro that waits for fonts, then lifts away like a curtain.
+/* Intro screen. Every animation here is a CSS transform/opacity animation, so it
+   runs on the compositor and stays smooth while the 3D scene compiles on the main
+   thread. JS only decides when to leave (fonts ready + a minimum time). */
 export default function Loader({ onReady, onDone }) {
-  const [n, setN] = useState(0)
-  const [word, setWord] = useState(0)
   const [leaving, setLeaving] = useState(false)
+  const name = personalInfo.name.toUpperCase()
 
   useEffect(() => {
-    let raf
-    let start
-    let fontsReady = false
-    document.fonts?.ready.then(() => (fontsReady = true))
-    setTimeout(() => (fontsReady = true), 2500)
-    const DURATION = 1700
-    const tick = (t) => {
-      start ??= t
-      const p = Math.min(1, (t - start) / DURATION)
-      const eased = 1 - Math.pow(1 - p, 3)
-      const val = Math.round(eased * (fontsReady ? 100 : 92))
-      setN(val)
-      setWord(Math.min(WORDS.length - 1, Math.floor(eased * WORDS.length)))
-      if (p < 1 || !fontsReady) raf = requestAnimationFrame(tick)
-      else {
-        setN(100)
-        setTimeout(() => {
-          setLeaving(true)
-          onReady?.()
-        }, 250)
-        setTimeout(() => onDone?.(), 1450)
-      }
+    let done = false
+    const start = performance.now()
+    const MIN = 2300
+    const leave = () => {
+      if (done) return
+      done = true
+      const wait = Math.max(0, MIN - (performance.now() - start))
+      setTimeout(() => {
+        setLeaving(true)
+        onReady?.()
+        setTimeout(() => onDone?.(), 1300)
+      }, wait)
     }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    document.fonts?.ready.then(leave)
+    const cap = setTimeout(leave, 3200)
+    return () => clearTimeout(cap)
   }, [onReady, onDone])
 
   return (
-    <motion.div
-      className="px-site fixed inset-0 z-[90] flex flex-col justify-between bg-ink py-8"
-      initial={{ clipPath: 'inset(0 0 0% 0)' }}
-      animate={leaving ? { clipPath: 'inset(0 0 100% 0)' } : {}}
-      transition={{ duration: 1.1, ease: [0.76, 0, 0.24, 1] }}
-      aria-hidden="true"
-    >
-      <div className="flex items-center justify-between">
-        <span className="label">Anshuman Sarkar — Portfolio</span>
-        <span className="label">©{new Date().getFullYear()}</span>
+    <div className={`loader fixed inset-0 z-[90] ${leaving ? 'is-leaving' : ''}`} aria-hidden="true">
+      <div className="absolute inset-0 flex">
+        {Array.from({ length: SHUTTERS }, (_, i) => (
+          <div key={i} className="loader-shutter" style={{ '--o': Math.abs(i - (SHUTTERS - 1) / 2) }} />
+        ))}
       </div>
-      <div className="flex items-end justify-between gap-6">
-        <div className="h-[1.1em] overflow-hidden text-[clamp(2rem,6vw,5rem)] leading-none">
-          <motion.div key={word} initial={{ y: '100%' }} animate={{ y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="t-serif text-signal">
-            {WORDS[word]}.
-          </motion.div>
+
+      <div className="loader-content absolute inset-0 flex flex-col items-center justify-center">
+        <div className="loader-glow" />
+
+        <div className="relative h-36 w-36 md:h-44 md:w-44">
+          <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full">
+            <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(237,232,223,0.12)" strokeWidth="0.6" />
+            <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(237,232,223,0.06)" strokeWidth="0.6" strokeDasharray="1 3" />
+          </svg>
+          <div className="loader-orbit absolute inset-0">
+            <svg viewBox="0 0 100 100" className="h-full w-full">
+              <path d="M50 4 A46 46 0 0 1 96 50" fill="none" stroke="#FF4D1F" strokeWidth="1.2" strokeLinecap="round" />
+              <circle cx="96" cy="50" r="2.2" fill="#FF4D1F" />
+            </svg>
+          </div>
+          <div className="loader-orbit-rev absolute inset-[14%]">
+            <svg viewBox="0 0 100 100" className="h-full w-full">
+              <circle cx="50" cy="3" r="2.4" fill="#A9B8FF" />
+            </svg>
+          </div>
+          <div className="loader-mark absolute inset-0 flex items-center justify-center text-[2.6rem] text-bone md:text-5xl">
+            <span className="t-serif">a</span>
+            <span className="t-wide -ml-0.5 text-[0.82em]">S</span>
+          </div>
         </div>
-        <div className="t-wide text-[clamp(5rem,22vw,20rem)] tabular-nums leading-[0.8]">
-          {String(n).padStart(3, '0')}
+
+        <h2 className="t-wide mt-10 flex text-[clamp(1.25rem,3.4vw,2.6rem)] leading-none">
+          {[...name].map((c, i) => (
+            <span key={i} className="loader-char" style={{ '--d': i }}>
+              <span>{c === ' ' ? '\u00A0' : c}</span>
+            </span>
+          ))}
+        </h2>
+
+        <div className="loader-bar mt-8">
+          <span />
         </div>
       </div>
-      <div className="absolute inset-x-0 bottom-0 h-[2px] bg-line">
-        <div className="h-full bg-signal transition-[width] duration-100" style={{ width: `${n}%` }} />
-      </div>
-    </motion.div>
+    </div>
   )
 }

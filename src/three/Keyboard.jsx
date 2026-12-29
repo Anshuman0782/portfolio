@@ -36,7 +36,7 @@ function buildLayout() {
   skills.forEach((cat, r) => {
     push(r, [
       { type: 'mod', w: MOD_W[r], label: cat.key, category: cat.category },
-      ...cat.items.map((it, c) => ({ type: 'skill', w: 1, label: it.name, level: it.level, category: cat.category, note: c + r * 2 })),
+      ...cat.items.map((it, c) => ({ type: 'skill', w: 1, label: it, idx: c + 1, category: cat.category, note: c + r * 2 })),
       { type: 'tail', w: TAIL[r][1], label: TAIL[r][0] },
     ])
   })
@@ -78,7 +78,7 @@ function legend(k, pw, ph) {
     lines.forEach((l, i) => g.fillText(l, W * 0.08, H * 0.1 + i * lh))
     g.fillStyle = 'rgba(237,232,223,0.35)'
     g.font = `500 22px "Geist Mono", monospace`
-    g.fillText(String(k.level), W * 0.08, H * 0.78)
+    g.fillText(String(k.idx).padStart(2, '0'), W * 0.08, H * 0.78)
   } else if (k.type === 'mod') {
     g.font = `700 40px "Geist Mono", monospace`
     g.fillText(k.label, W * 0.08, H * 0.62)
